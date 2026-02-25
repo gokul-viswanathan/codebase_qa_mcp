@@ -1,0 +1,20 @@
+[project]
+name = "codebase-qa-mcp"
+version = "0.1.0"
+description = "MCP server for codebase Q&A powered by RAG — index any git repo and ask questions about the code"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp[cli]",
+    "chromadb",
+    "sentence-transformers",
+    "langchain-text-splitters",
+]
+
+[project.scripts]
+codebase-qa-mcp = "codebase_qa_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
