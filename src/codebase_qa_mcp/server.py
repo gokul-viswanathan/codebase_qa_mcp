@@ -44,7 +44,9 @@ def update_index(repo_path: str) -> dict:
 
 
 @mcp.tool()
-def query_codebase(question: str, top_k: int = 5, file_filter: str | None = None) -> list[dict]:
+def query_codebase(
+    question: str, top_k: int = 5, file_filter: str | None = None
+) -> list[dict]:
     """Search the indexed codebase for code chunks relevant to a question.
 
     Returns the most relevant source code chunks with file paths,
@@ -57,7 +59,11 @@ def query_codebase(question: str, top_k: int = 5, file_filter: str | None = None
         file_filter: Optional substring to filter by file path (e.g. "auth" to only search auth-related files).
     """
     if not _active_repo_path:
-        return [{"error": "No active project. Call index_repository or switch_project first."}]
+        return [
+            {
+                "error": "No active project. Call index_repository or switch_project first."
+            }
+        ]
     return retriever.query_codebase(_active_repo_path, question, top_k, file_filter)
 
 
@@ -74,7 +80,9 @@ def switch_project(repo_path: str) -> dict:
     global _active_repo_path
     stats = retriever.get_index_stats(repo_path)
     if stats.get("status") == "not_indexed":
-        return {"error": f"Repository not indexed. Run index_repository('{repo_path}') first."}
+        return {
+            "error": f"Repository not indexed. Run index_repository('{repo_path}') first."
+        }
     _active_repo_path = repo_path
     return {"active_project": repo_path, **stats}
 
@@ -98,7 +106,9 @@ def get_index_stats() -> dict:
     Returns total chunks, total files, last indexed commit, etc.
     """
     if not _active_repo_path:
-        return {"error": "No active project. Call index_repository or switch_project first."}
+        return {
+            "error": "No active project. Call index_repository or switch_project first."
+        }
     return retriever.get_index_stats(_active_repo_path)
 
 
