@@ -8,7 +8,7 @@ from pathlib import Path
 
 import chromadb
 from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_text_splitters import Language, RecursiveCharacterTextSplitter
 
 from . import config
 
@@ -22,6 +22,20 @@ EXTENSION_TO_LANGUAGE = {
     ".zsh": "bash", ".md": "markdown", ".txt": "text", ".rst": "text",
     ".yaml": "yaml", ".yml": "yaml", ".json": "json", ".toml": "toml",
     ".dockerfile": "dockerfile",
+}
+
+# Map our language names to LangChain Language enums for code-aware splitting
+_LANGUAGE_TO_LANGCHAIN = {
+    "python": Language.PYTHON,
+    "javascript": Language.JS,
+    "typescript": Language.TS,
+    "java": Language.JAVA,
+    "go": Language.GO,
+    "rust": Language.RUST,
+    "c": Language.C,
+    "cpp": Language.CPP,
+    "html": Language.HTML,
+    "markdown": Language.MARKDOWN,
 }
 
 
@@ -118,12 +132,26 @@ def load_files(repo_path: str) -> list[dict]:
 
 
 def chunk_file(file_dict: dict) -> list[dict]:
-    """Split a file's content into chunks with metadata."""
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=config.CHUNK_SIZE,
-        chunk_overlap=config.CHUNK_OVERLAP,
-        length_function=len,
-    )
+    """Split a file's content into chunks with metadata.
+
+    Uses language-aware splitting when possible (splits on function/class
+    boundaries) and falls back to generic recursive splitting for unsupported
+    languages.
+    """
+    lang_enum = _LANGUAGE_TO_LANGCHAIN.get(file_dict["language"])
+
+    if lang_enum is not None:
+        splitter = RecursiveCharacterTextSplitter.from_language(
+            language=lang_enum,
+            chunk_size=config.CHUNK_SIZE,
+            chunk_overlap=config.CHUNK_OVERLAP,
+        )
+    else:
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=config.CHUNK_SIZE,
+            chunk_overlap=config.CHUNK_OVERLAP,
+            length_function=len,
+        )
 
     texts = splitter.split_text(file_dict["content"])
 
