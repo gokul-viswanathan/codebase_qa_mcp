@@ -2,7 +2,7 @@
 
 from mcp.server.fastmcp import FastMCP
 
-from . import indexer, retriever
+from . import indexer, retriever, smart_query as sq
 
 mcp = FastMCP("Codebase Q&A")
 
@@ -45,7 +45,10 @@ def update_index(repo_path: str) -> dict:
 
 @mcp.tool()
 def query_codebase(
-    question: str, top_k: int = 5, file_filter: str | None = None
+    question: str,
+    top_k: int = 5,
+    file_filter: str | None = None,
+    repo_path: str | None = None,
 ) -> list[dict]:
     """Search the indexed codebase for code chunks relevant to a question.
 
@@ -57,14 +60,18 @@ def query_codebase(
         question: Natural language question about the codebase.
         top_k: Number of results to return (default 5).
         file_filter: Optional substring to filter by file path (e.g. "auth" to only search auth-related files).
+        repo_path: Optional repo path. Auto-activates the project without requiring index_repository first.
     """
+    global _active_repo_path
+    if repo_path:
+        _active_repo_path = repo_path
     if not _active_repo_path:
         return [
             {
-                "error": "No active project. Call index_repository or switch_project first."
+                "error": "No active project. Provide repo_path, or call index_repository / switch_project first."
             }
         ]
-    return retriever.query_codebase(_active_repo_path, question, top_k, file_filter)
+    return sq.smart_query(_active_repo_path, question, top_k, file_filter)
 
 
 @mcp.tool()

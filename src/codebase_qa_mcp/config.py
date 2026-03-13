@@ -13,6 +13,11 @@ EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 # Retrieval
 TOP_K = 5
 
+# Smart query settings
+GREP_TIMEOUT_SECONDS = 10
+MAX_GREP_RESULTS = 20
+MAX_DIFF_RESULTS = 10
+
 # File types to index
 SUPPORTED_EXTENSIONS = {
     ".py", ".js", ".ts", ".tsx", ".jsx",
