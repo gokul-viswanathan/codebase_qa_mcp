@@ -34,3 +34,16 @@ addopts = "-v --tb=short"
 filterwarnings = [
     "ignore::DeprecationWarning",
 ]
+
+[tool.uv.workspace]
+members = [
+    ".",
+]
+
+[tool.uv.sources]
+codebase-qa-mcp = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "codebase-qa-mcp",
+]
